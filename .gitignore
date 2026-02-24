@@ -48,8 +48,8 @@ Thumbs.db
 # Jupyter
 .ipynb_checkpoints/
 
-# Outputs (optional - uncomment if you want to track outputs)
-# outputs/
+# Outputs - generated files
+outputs/
 
 # Logs
 *.log
