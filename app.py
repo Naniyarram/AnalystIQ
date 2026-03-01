@@ -19,41 +19,28 @@ import random
 import traceback
 
 load_dotenv()
-# ── Gemini AI (Query Lab) ─────────────────────────────────────────────────────
-try:
-    from google import genai as _genai
-    _GEMINI_KEY = os.getenv("GEMINI_API_KEY", "")
-    if _GEMINI_KEY:
-        _gemini_client = _genai.Client(api_key=_GEMINI_KEY)
-        GEMINI_AVAILABLE = True
-    else:
-        _gemini_client = None
-        GEMINI_AVAILABLE = False
-except Exception:
-    _gemini_client = None
-    GEMINI_AVAILABLE = False
+# ── Groq AI (Query Lab) ───────────────────────────────────────────────────────
+_QL_GROQ_KEY   = os.getenv("GROQ_API_KEY", "")
+_QL_GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+QL_AVAILABLE   = bool(_QL_GROQ_KEY)
+GEMINI_AVAILABLE = False  # legacy compat
 
-def _gemini_query(prompt: str) -> str:
-    """Send a prompt to Gemini and return the text response."""
-    if not GEMINI_AVAILABLE or _gemini_client is None:
-        return "⚠ Gemini unavailable. Install google-genai and set GEMINI_API_KEY."
-    import concurrent.futures, socket
-    def _call():
-        return _gemini_client.models.generate_content(
-            model="gemini-2.5-flash", contents=prompt
-        )
+def _ql_query(prompt: str) -> str:
+    """Send a Query Lab prompt to Groq and return the text response."""
+    if not QL_AVAILABLE:
+        return "⚠ Groq unavailable. Add GROQ_API_KEY to your .env file."
     try:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as ex:
-            future = ex.submit(_call)
-            resp = future.result(timeout=20)
-        return resp.text.strip()
-    except concurrent.futures.TimeoutError:
-        return "⚠ Gemini error: Request timed out (20 s). Check that your network allows access to generativelanguage.googleapis.com."
+        from groq import Groq as _Groq
+        client = _Groq(api_key=_QL_GROQ_KEY)
+        resp = client.chat.completions.create(
+            model=_QL_GROQ_MODEL,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.2,
+            max_tokens=2048,
+        )
+        return resp.choices[0].message.content.strip()
     except Exception as e:
-        msg = str(e)
-        if any(k in msg.lower() for k in ("timeout", "connect", "network", "unreachable", "refused")):
-            return f"⚠ Gemini error: Cannot reach Google API — network/firewall may be blocking generativelanguage.googleapis.com. Details: {msg[:120]}"
-        return f"⚠ Gemini error: {msg}"
+        return f"⚠ Groq error: {e}"
 
 def _build_schema_context(df) -> str:
     """Build a compact schema description from a DataFrame for Gemini prompts."""
@@ -78,7 +65,7 @@ Optimize the following SQL query. Return:
 
 Original query:
 {query}"""
-    return _gemini_query(prompt)
+    return _ql_query(prompt)
 
 def optimize_dax(query: str, schema: str) -> str:
     prompt = f"""You are a senior Power BI / DAX expert.
@@ -92,11 +79,10 @@ Optimize the following DAX measure/query. Return:
 
 Original DAX:
 {query}"""
-    return _gemini_query(prompt)
+    return _ql_query(prompt)
 
 def auto_generate_sql(df) -> str:
     schema = _build_schema_context(df)
-    cols = list(df.columns)[:10]
     prompt = f"""You are a SQL expert. Given this dataset schema:
 {schema}
 
@@ -106,7 +92,7 @@ For each query provide:
 - The SQL (in a ```sql code block)
 Keep queries practical, relevant to the column names, and progressively complex.
 """
-    return _gemini_query(prompt)
+    return _ql_query(prompt)
 
 def auto_generate_dax(df) -> str:
     schema = _build_schema_context(df)
@@ -119,7 +105,7 @@ For each measure provide:
 - The DAX (in a ```dax code block)
 Keep measures practical and relevant to the column names.
 """
-    return _gemini_query(prompt)
+    return _ql_query(prompt)
 
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -1027,6 +1013,7 @@ def render_sidebar():
         if st.session_state.nav_page:
             target = st.session_state.nav_page
             st.session_state.nav_page = None
+            st.session_state.page = target   # keep page state in sync
             for label, val in pages.items():
                 if val == target:
                     return val
@@ -2569,23 +2556,23 @@ def page_ai():
 
 
 # ============================================================================
-# ◈  QUERY LAB — SQL & DAX Optimizer (Gemini-powered)
+# ◈  QUERY LAB — SQL & DAX Optimizer (Groq-powered)
 # ============================================================================
 def page_query_lab():
     _page_flash()
     st.markdown("""
     <div class="pg-hdr">
-        <span class="pg-hdr-eyebrow">gemini-powered</span>
+        <span class="pg-hdr-eyebrow">groq-powered</span>
         <h1 class="pg-hdr-title"><span class="hi">Query</span> Lab</h1>
         <p class="pg-hdr-desc">Optimize SQL & DAX queries · Auto-generate from your dataset</p>
     </div>
     """, unsafe_allow_html=True)
 
-    # Gemini status pill
-    gem_ok = GEMINI_AVAILABLE
+    # Groq status pill
+    ql_ok = QL_AVAILABLE
     st.markdown(
         f'''<div style="display:flex;gap:8px;margin-bottom:1.5rem;">
-        <span class="ql-badge gemini">{"✓ Gemini connected" if gem_ok else "✗ Gemini unavailable"}</span>
+        <span class="ql-badge gemini">{"✓ Groq connected" if ql_ok else "✗ Add GROQ_API_KEY to .env"}</span>
         <span class="ql-badge sql">SQL Optimizer</span>
         <span class="ql-badge dax">DAX Optimizer</span>
         </div>''',
@@ -2603,7 +2590,7 @@ def page_query_lab():
         <div class="ql-section">
           <span class="ql-badge sql">SQL</span>
           <p class="ql-section-title">SQL Query Optimizer</p>
-          <p class="ql-section-sub">Paste any SQL query — Gemini rewrites it for performance, explains every change, and estimates improvement.</p>
+          <p class="ql-section-sub">Paste any SQL query — Groq rewrites it for performance, explains every change, and estimates improvement.</p>
         </div>
         """, unsafe_allow_html=True)
 
@@ -2644,7 +2631,7 @@ def page_query_lab():
         <div class="ql-section">
           <span class="ql-badge dax">DAX</span>
           <p class="ql-section-title">DAX Measure Optimizer</p>
-          <p class="ql-section-sub">Paste any DAX measure or query — Gemini optimizes context transitions, CALCULATE usage, and iterator performance.</p>
+          <p class="ql-section-sub">Paste any DAX measure or query — Groq optimizes context transitions, CALCULATE usage, and iterator performance.</p>
         </div>
         """, unsafe_allow_html=True)
 
