@@ -1,115 +1,155 @@
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.10+-blue?logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/Streamlit-1.31+-red?logo=streamlit&logoColor=white" alt="Streamlit">
-  <img src="https://img.shields.io/badge/Groq-LLM-orange?logo=groq&logoColor=white" alt="Groq">
-  <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
+﻿<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-orange?style=for-the-badge&logo=python&logoColor=white" />
+  <img src="https://img.shields.io/badge/Streamlit-1.31%2B-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" />
+  <img src="https://img.shields.io/badge/Groq-LLaMA_3.3_70B-00A67E?style=for-the-badge&logo=meta&logoColor=white" />
+  <img src="https://img.shields.io/badge/Gemini-2.0_Flash-4285F4?style=for-the-badge&logo=google&logoColor=white" />
+  <img src="https://img.shields.io/badge/Agents-5_Specialized-blueviolet?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge" />
 </p>
 
-<h1 align="center">🧠 AI Multi-Agent Data Analyst</h1>
+<br/>
+
+<h1 align="center">⬡ AnalytIQ — Multi-Agent Data Analyst</h1>
 
 <p align="center">
-  <strong>Transform raw data into powerful insights with a multi-agent AI system</strong>
+  <strong>Upload any CSV or Excel file — five specialised AI agents clean, analyse,<br/>
+  visualise, report, and quality-gate the findings. Fully automated.</strong>
 </p>
 
 <p align="center">
-  <a href="#-features">Features</a> •
-  <a href="#-demo">Demo</a> •
-  <a href="#-installation">Installation</a> •
-  <a href="#-usage">Usage</a> •
-  <a href="#-ai-agents">AI Agents</a> •
-  <a href="#-tech-stack">Tech Stack</a>
+  <a href="#-system-architecture">Architecture</a> ·
+  <a href="#-agent-pipeline">Agents</a> ·
+  <a href="#-features">Features</a> ·
+  <a href="#-quick-start">Quick Start</a> ·
+  <a href="#-project-structure">Structure</a> ·
+  <a href="#-demo-datasets">Demo Datasets</a>
 </p>
+
+---
+
+## 🏗 System Architecture
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│                   AnalytIQ  v9.0                                 │
+│                  Streamlit Web Application                        │
+└──────────────────────┬───────────────────────────────────────────┘
+                       │
+       ┌───────────────┼──────────────────────┐
+       ▼               ▼                      ▼
+┌─────────────┐  ┌───────────────────┐  ┌────────────────────┐
+│ Data Layer  │  │   Agent Layer     │  │    Query Lab       │
+│             │  │   (Groq LLM)      │  │   (Gemini 2.0)     │
+│ DataProcess │  │                   │  │                    │
+│ · load CSV/ │  │  [1] Data Eng.    │  │  SQL Optimizer     │
+│   Excel     │  │       ↓           │  │  DAX Optimizer     │
+│ · clean &   │  │  [2] Analyst      │  │  Auto-Generate     │
+│   profile   │  │       ↓           │  │  from Schema       │
+│ · stats     │  │  [3] Visualizer   │  └────────────────────┘
+│             │  │       ↓           │
+│ DataViz     │  │  [4] Reporter     │
+│ · auto      │  │       ↓           │
+│   charts    │  │  [5] Quality Gate │
+│ · plotly    │  └───────────────────┘
+└─────────────┘          │
+                         ▼
+            ┌────────────────────────┐
+            │      Output Layer      │
+            │  · Analysis insights   │
+            │  · Executive report    │
+            │  · QG verdict + score  │
+            │  · Agent memory log    │
+            │  · Viz code (Python)   │
+            │  · JSON / TXT export   │
+            └────────────────────────┘
+```
+
+### Data Flow
+
+```
+CSV / Excel  (or built-in demo)
+    │
+    ├──▶  utils/data_processor.py  ──▶  cleaned DataFrame + profile
+    │
+    ├──▶  agents/crew_agents.py    ──▶  AI pipeline  (Groq)
+    │          Agent 1 → 2 → 3 → 4 → Quality Gate
+    │          (memory block passed between each agent)
+    │
+    ├──▶  utils/visualizer.py      ──▶  Plotly figures
+    │
+    └──▶  app.py  (Streamlit)      ──▶  rendered UI + exports
+```
+
+---
+
+## 🤖 Agent Pipeline
+
+Five agents run in sequence, each receiving a memory block from all prior agents:
+
+| # | Agent | Role |
+|---|-------|------|
+| 1 | **Data Engineer** | Validates, cleans, and profiles the dataset |
+| 2 | **Data Analyst** | Statistical analysis — patterns, correlations, anomalies |
+| 3 | **Visualizer** | Generates Python / Plotly chart code |
+| 4 | **Report Writer** | Writes a domain-framed executive report |
+| 5 | **Quality Gate** | Audits every claim against the data profile · issues verdict |
+
+**Domain awareness** — Finance · HR · Marketing · Healthcare · General  
+**Model** — LLaMA 3.3 70B Versatile via Groq (free tier, sub-second latency)
 
 ---
 
 ## ✨ Features
 
-| Feature | Description |
-|---------|-------------|
-| 🔧 **Smart Data Cleaning** | AI-powered missing value handling & outlier detection |
-| 📊 **Statistical Analysis** | Correlation matrices, segmentation & distribution analysis |
-| 📈 **Interactive Visualizations** | Histogram, Scatter, Line, Bar, Pie, Box, Violin & Heatmap charts |
-| 🤖 **Multi-Agent AI System** | 4 specialized AI agents working together |
-| 📝 **Auto Reports** | Executive-level insights generated by AI |
-| 📥 **Export Options** | Download reports in Markdown, PDF & JSON formats |
+| Module | Details |
+|--------|---------|
+| **Upload** | CSV / Excel · auto-detect types · instant preview |
+| **Profile** | Column stats · null analysis · type breakdown · distributions |
+| **Analytics** | Correlation matrix · segmentation · distribution · summary stats |
+| **Visualization** | 8 chart types · Chart Builder · Auto-Generate · Gallery |
+| **AI Engine** | 5-agent Groq pipeline · domain selector · memory log · QA verdict |
+| **Query Lab** | SQL optimiser · DAX optimiser · auto-generate queries (Gemini 2.0) |
+| **Export** | `.txt` report · `.json` full export · audit `.md` · pipeline download |
+| **Demo data** | HR Analytics · E-commerce Sales · Finance Report (built-in) |
 
 ---
 
-## 🎯 Demo
+## ⚡ Quick Start
 
-<p align="center">
-  <img src="https://via.placeholder.com/800x450/0a0a2e/7c3aed?text=AI+Data+Analyst+Dashboard" alt="Dashboard Preview" width="100%">
-</p>
-
----
-
-## 🤖 AI Agents
-
-Our system uses **4 specialized AI agents** powered by Groq LLM:
-
-| Agent | Role | Capabilities |
-|-------|------|--------------|
-| 🔧 **Data Engineer** | Data Preparation | Cleans, validates & transforms raw data |
-| 📊 **Data Analyst** | Statistical Analysis | Finds patterns, correlations & insights |
-| 📈 **Visualizer** | Chart Generation | Creates intelligent visualization code |
-| 📝 **Report Writer** | Documentation | Writes executive summaries & reports |
-
----
-
-## 🚀 Installation
-
-### Prerequisites
-
-- Python 3.10+ (Note: Python 3.14 supported with Groq SDK)
-- Groq API Key (Free at [console.groq.com](https://console.groq.com))
-
-### Quick Start
+### 1. Clone & Install
 
 ```bash
-# Clone the repository
 git clone https://github.com/Yashaswini-V21/Multi-Agent-Analysts.git
 cd Multi-Agent-Analysts
-
-# Install dependencies
 pip install -r requirements.txt
-
-# Configure environment
-# Create .env file and add your Groq API key
-echo "GROQ_API_KEY=your_gsk_key_here" > .env
-
-# Run the application
-streamlit run app.py
 ```
 
----
+### 2. Configure API Keys
 
-## 📖 Usage
+Create a `.env` file in the project root:
 
-### 1️⃣ Upload Data
-Drop your CSV or Excel file to begin analysis.
+```env
+# Required for AI Engine (5-agent pipeline)
+GROQ_API_KEY=gsk_...        # https://console.groq.com  (free)
 
-### 2️⃣ Data Profile
-View comprehensive statistics, data types & missing values.
+# Required for Query Lab (SQL/DAX optimizer)
+GEMINI_API_KEY=AIza...      # https://aistudio.google.com/app/apikey  (free)
 
-### 3️⃣ Analytics Hub
-Explore correlations, segmentation & distribution patterns.
+# Optional — model override
+GROQ_MODEL=llama-3.3-70b-versatile
+```
 
-### 4️⃣ Visualization Studio
-Create interactive charts with our visual builder.
+> **No API keys?** Upload → Profile → Analytics → Visualization all work without any key.
 
-### 5️⃣ AI Insights
-Run multi-agent analysis for comprehensive AI-powered reports.
+### 3. Run
 
----
+```bash
+streamlit run app.py
+# or
+py -m streamlit run app.py
+```
 
-## 🛠️ Tech Stack
-
-| Category | Technology |
-|----------|------------|
-| **Frontend** | Streamlit, Plotly, Custom CSS |
-| **AI/LLM** | Groq SDK, LLaMA 3.3 70B |
-| **Data** | Pandas, NumPy |
-| **Visualization** | Plotly Express, Plotly Graph Objects |
+Open `http://localhost:8501` in your browser.
 
 ---
 
@@ -117,86 +157,87 @@ Run multi-agent analysis for comprehensive AI-powered reports.
 
 ```
 Multi-Agent-Analysts/
-├── app.py                 # Main Streamlit application
-├── main.py                # CLI entry point
-├── requirements.txt       # Python dependencies
-├── .env                   # Environment variables (create this)
+│
+├── app.py                  # Main Streamlit app (~2700 lines)
+│                           #   · CSS design system (Inter + JetBrains Mono)
+│                           #   · All 7 page functions
+│                           #   · Sidebar navigation
+│                           #   · Gemini Query Lab helpers
+│
 ├── agents/
-│   ├── __init__.py
-│   ├── crew_agents.py     # AI agent implementations
-│   └── prompts.py         # Agent prompts & backstories
+│   ├── crew_agents.py      # 5 GroqAgent classes + DataAnalysisCrew
+│   └── prompts.py          # System prompts & DOMAIN_CONTEXTS
+│
 ├── utils/
-│   ├── __init__.py
-│   ├── data_processor.py  # Data cleaning & profiling
-│   └── visualizer.py      # Chart generation utilities
-└── outputs/
-    ├── charts/            # Generated visualizations
-    ├── data/              # Cleaned datasets
-    └── reports/           # AI-generated reports
+│   ├── data_processor.py   # DataProcessor — load, clean, profile
+│   └── visualizer.py       # DataVisualizer — auto chart generation
+│
+├── outputs/
+│   ├── charts/             # Saved chart exports
+│   ├── data/               # Processed data exports
+│   └── reports/            # Generated report files
+│
+├── sample_data.csv         # Small sample dataset for testing
+├── requirements.txt        # Python dependencies
+└── .env                    # API keys  (gitignored)
 ```
 
 ---
 
-## ⚙️ Configuration
+## 🗂 Demo Datasets
 
-Create a `.env` file in the root directory:
+| Dataset | Rows | Domain | Columns |
+|---------|------|--------|---------|
+| 👥 **HR Analytics** | 200 | HR | Dept, Level, Age, Salary, Performance, Attrition |
+| 🛒 **E-commerce Sales** | 200 | Marketing | Category, Region, Revenue, Status, Rating |
+| 📈 **Finance Report** | 96 | Finance | Month, Revenue, COGS, GrossProfit, EBITDA |
 
-```env
-GROQ_API_KEY=gsk_your_api_key_here
-GROQ_MODEL=llama-3.3-70b-versatile
+---
+
+## 🧭 Navigation Flow
+
+```
+Overview → Upload → Profile → Analytics → Visualize → AI Engine → Query Lab
 ```
 
----
-
-## 🎨 UI Features
-
-- **Modern Glass Morphism** design
-- **Animated backgrounds** with particles & aurora effects
-- **Responsive layout** for all screen sizes
-- **Dark theme** optimized for data visualization
-- **Smooth animations** & transitions
+Every page has **← Back** and **Forward →** buttons at the bottom.  
+The sidebar radio always reflects the current page and stays stable during widget interactions.
 
 ---
 
-## 📊 Supported Formats
+## 🔑 API Keys
 
-| Format | Extension | Notes |
-|--------|-----------|-------|
-| CSV | `.csv` | UTF-8 encoding recommended |
-| Excel | `.xlsx`, `.xls` | First sheet is read by default |
+| Key | Purpose | Get it free |
+|-----|---------|-------------|
+| `GROQ_API_KEY` | 5-agent analysis pipeline | [console.groq.com](https://console.groq.com) |
+| `GEMINI_API_KEY` | SQL / DAX Query Lab | [aistudio.google.com](https://aistudio.google.com/app/apikey) |
 
 ---
 
-## 🤝 Contributing
+## 📦 Requirements
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+```
+streamlit · pandas · numpy · plotly · python-dotenv
+groq · google-genai · openpyxl · scipy
+```
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+Full pinned versions in [`requirements.txt`](requirements.txt).
 
 ---
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+MIT — free to use, modify, and distribute.
 
 ---
 
 ## 👩‍💻 Author
 
-**Yashaswini V**
-
-- GitHub: [@Yashaswini-V21](https://github.com/Yashaswini-V21)
+**Yashaswini V** · [@Yashaswini-V21](https://github.com/Yashaswini-V21)
 
 ---
 
 <p align="center">
-  <strong>⭐ Star this repo if you find it helpful!</strong>
-</p>
-
-<p align="center">
-  Made with ❤️ and 🧠 AI
+  <strong>⭐ Star this repo if it helped you!</strong><br/>
+  Built with five AI agents and too much coffee ☕
 </p>

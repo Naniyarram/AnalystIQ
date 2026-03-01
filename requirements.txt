@@ -28,6 +28,9 @@ sqlalchemy>=2.0.0
 # Excel support
 openpyxl>=3.1.0
 
+# Gemini AI (Query Lab — SQL & DAX optimizer)
+google-generativeai>=0.8.0
+
 # Statistics
 scipy>=1.11.0
 
