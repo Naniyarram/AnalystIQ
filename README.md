@@ -20,11 +20,11 @@
 
 ### 🎬 Watch the Working Demo
 
-[![Watch Demo](https://img.shields.io/badge/YouTube-Watch%20Demo-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/cBjWTomkVIo)
+[![Watch Demo](https://img.shields.io/badge/YouTube-Watch%20Demo-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=cBjWTomkVIo)
 
-[![AnalytIQ Demo](https://img.youtube.com/vi/cBjWTomkVIo/maxresdefault.jpg)](https://youtu.be/cBjWTomkVIo)
+[![AnalytIQ Demo](https://img.youtube.com/vi/cBjWTomkVIo/maxresdefault.jpg)](https://www.youtube.com/watch?v=cBjWTomkVIo)
 
-> Click the thumbnail above to watch a full walkthrough of AnalytIQ in action.
+> 💡 **Tip:** For the best experience, watch this demo in **720p HD** — click the gear icon ⚙️ on YouTube and select Quality → 720p.
 
 <br/>
 
@@ -276,7 +276,7 @@ Three built-in datasets — no file upload needed. Click **"Load Demo"** on the 
 
 | Feature | Description |
 |---------|-------------|
-| 🌐 **Live Demo** | Public deployment on Streamlit Cloud — try without any local setup |
+| ☁️ **Streamlit Cloud Deploy** | One-click public deployment — try without any local setup |
 | 📊 **PowerBI Export** | Push charts and auto-generated DAX directly into Power BI |
 | 🗣 **Voice-to-Query** | Speak your data question — get SQL back instantly |
 | 📋 **Multi-file Join** | Upload two CSVs and auto-merge on matching columns |
