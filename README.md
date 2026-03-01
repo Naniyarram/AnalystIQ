@@ -18,8 +18,13 @@
 
 <br/>
 
-> **🎬 Live Demo** — _Coming soon! Will be deployed on Streamlit Cloud._
-> ⭐ **Star this repo** to get notified when the demo goes live!
+### 🎬 Watch the Working Demo
+
+[![Watch Demo](https://img.shields.io/badge/YouTube-Watch%20Demo-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/cBjWTomkVIo)
+
+[![AnalytIQ Demo](https://img.youtube.com/vi/cBjWTomkVIo/maxresdefault.jpg)](https://youtu.be/cBjWTomkVIo)
+
+> Click the thumbnail above to watch a full walkthrough of AnalytIQ in action.
 
 <br/>
 
