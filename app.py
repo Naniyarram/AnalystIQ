@@ -37,13 +37,23 @@ def _gemini_query(prompt: str) -> str:
     """Send a prompt to Gemini and return the text response."""
     if not GEMINI_AVAILABLE or _gemini_client is None:
         return "⚠ Gemini unavailable. Install google-genai and set GEMINI_API_KEY."
-    try:
-        resp = _gemini_client.models.generate_content(
-            model="gemini-2.0-flash", contents=prompt
+    import concurrent.futures, socket
+    def _call():
+        return _gemini_client.models.generate_content(
+            model="gemini-2.5-flash", contents=prompt
         )
+    try:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as ex:
+            future = ex.submit(_call)
+            resp = future.result(timeout=20)
         return resp.text.strip()
+    except concurrent.futures.TimeoutError:
+        return "⚠ Gemini error: Request timed out (20 s). Check that your network allows access to generativelanguage.googleapis.com."
     except Exception as e:
-        return f"⚠ Gemini error: {e}"
+        msg = str(e)
+        if any(k in msg.lower() for k in ("timeout", "connect", "network", "unreachable", "refused")):
+            return f"⚠ Gemini error: Cannot reach Google API — network/firewall may be blocking generativelanguage.googleapis.com. Details: {msg[:120]}"
+        return f"⚠ Gemini error: {msg}"
 
 def _build_schema_context(df) -> str:
     """Build a compact schema description from a DataFrame for Gemini prompts."""
@@ -580,10 +590,51 @@ hr{border:none!important;border-top:1px solid var(--b1)!important;margin:1.4rem 
 
 /* ── ANIMATIONS ───────────────────────────────────── */
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 @keyframes driftA{0%,100%{transform:translate(0,0)}50%{transform:translate(35px,25px)}}
 @keyframes driftB{0%,100%{transform:translate(0,0)}50%{transform:translate(-25px,-35px)}}
 @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes spinRing{to{transform:rotate(360deg)}}
+@keyframes dotBounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-7px);opacity:1}}
+@keyframes pageFlash{0%{opacity:.55}100%{opacity:0;pointer-events:none}}
+@keyframes barGlow{0%,100%{box-shadow:0 0 0px var(--acc)}50%{box-shadow:0 0 10px var(--acc)}}
+@keyframes slideInRight{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes ripple{0%{transform:scale(0);opacity:.5}100%{transform:scale(3.5);opacity:0}}
+@keyframes skeletonWave{0%{background-position:-400px 0}100%{background-position:400px 0}}
+
+/* ── PAGE TRANSITION FLASH ────────────────────────── */
+.page-flash{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,rgba(124,106,255,.12),rgba(56,189,248,.08));pointer-events:none;animation:pageFlash .45s cubic-bezier(.4,0,.2,1) both;}
+.page-body{animation:slideInRight .28s var(--ease) both;}
+
+/* ── DOT BOUNCE LOADER ────────────────────────────── */
+.iq-dots{display:inline-flex;align-items:center;gap:5px;padding:0 2px;}
+.iq-dots span{width:6px;height:6px;border-radius:50%;background:var(--acc);animation:dotBounce 1.2s ease-in-out infinite;}
+.iq-dots span:nth-child(2){animation-delay:.2s;}
+.iq-dots span:nth-child(3){animation-delay:.4s;}
+.iq-processing{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--b1);border-radius:var(--r);padding:.7rem 1.1rem;margin:.6rem 0;font-size:.82rem;color:var(--t2);}
+.iq-processing strong{color:var(--t1);font-size:.84rem;}
+
+/* ── SPIN RING (inline use) ───────────────────────── */
+.spin-ring{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid rgba(124,106,255,.25);border-top-color:var(--acc);animation:spinRing .7s linear infinite;flex-shrink:0;}
+
+/* ── SKELETON SHIMMER ─────────────────────────────── */
+.skel{border-radius:6px;background:linear-gradient(90deg,var(--bg3) 25%,var(--bg2) 50%,var(--bg3) 75%);background-size:400px 100%;animation:skeletonWave 1.4s ease-in-out infinite;}
+.skel-line{height:12px;margin-bottom:8px;}.skel-line.w80{width:80%;}.skel-line.w60{width:60%;}.skel-line.w40{width:40%;}
+.skel-block{height:80px;width:100%;margin-bottom:10px;}
+
+/* ── NAV BUTTON ANIMATIONS ────────────────────────── */
+[data-testid='stButton'] button{position:relative;overflow:hidden;transition:all .15s var(--ease) !important;}
+[data-testid='stButton'] button::after{content:'';position:absolute;inset:50% 50%;width:0;height:0;border-radius:50%;background:rgba(124,106,255,.2);transform:translate(-50%,-50%) scale(0);transition:none;pointer-events:none;}
+[data-testid='stButton'] button:active{transform:scale(.96) !important;}
+[data-testid='stButton'] button:active::after{width:200%;height:200%;opacity:0;transition:all .4s ease-out !important;}
+
+/* ── PROGRESS BAR GLOW ────────────────────────────── */
+[data-testid='stProgress'] > div > div{animation:barGlow 1.8s ease-in-out infinite !important;transition:width .3s ease !important;}
+
+/* ── STREAMLIT SPINNER CUSTOM ─────────────────────── */
+[data-testid='stSpinner'] > div{gap:10px !important;}
+[data-testid='stSpinner'] svg{stroke:var(--acc) !important;}
 
 /* ── LEGACY COMPAT (keep old class names working) ─── */
 .hi{background:linear-gradient(120deg,var(--acc),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
@@ -680,6 +731,11 @@ hr{border:none!important;border-top:1px solid var(--b1)!important;margin:1.4rem 
 .memory-time{font-family:'JetBrains Mono',monospace;font-size:.52rem;color:var(--t3);}
 .memory-label{font-size:.77rem;color:var(--t2);margin-bottom:.4rem;}
 .memory-preview{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--t3);background:var(--bg3);border-radius:6px;padding:.5rem .7rem;white-space:pre-wrap;word-break:break-word;max-height:100px;overflow:hidden;}
+</style>
+<style>
+/* force Streamlit spinner color globally */
+@keyframes _spin{to{transform:rotate(360deg)}}
+.stSpinner > div > div{border-top-color:var(--acc,#7c6aff) !important;}
 </style>
 <div class="iq-bg"><div class="iq-glow1"></div><div class="iq-glow2"></div></div>
 <div class="iq-topbar"></div>
@@ -1114,7 +1170,24 @@ def page_home():
 
 
 
+def _page_flash():
+    """Inject a CSS page-transition flash overlay + slide-in on every page render."""
+    st.markdown("""
+    <div class="page-flash"></div>
+    <style>.block-container{animation:slideInRight .28s cubic-bezier(.25,.46,.45,.94) both;}</style>
+    """, unsafe_allow_html=True)
+
+
+def _dot_spinner(label: str = "Processing"):
+    """Return HTML string for an inline dot-bounce spinner with label."""
+    return f"""<div class="iq-processing">
+      <span class="spin-ring"></span>
+      <span><strong>{label}</strong>&nbsp;&nbsp;<span class="iq-dots"><span></span><span></span><span></span></span></span>
+    </div>"""
+
+
 def page_upload():
+    _page_flash()
     st.markdown("""
     <div class="m-hero"><span class="m-hero-eyebrow">data ingestion</span><h1 class="m-hero-title">Upload <span class="hi">Your Data</span></h1><p class="m-hero-desc">Drop a CSV or Excel file — the pipeline ingests and profiles it automatically.</p></div>
     """, unsafe_allow_html=True)
@@ -1215,6 +1288,7 @@ def page_upload():
 # 🔍 PROFILE PAGE - FIXED
 # ============================================================================
 def page_profile():
+    _page_flash()
     if st.session_state.df is None:
         show_warning_upload()
         return
@@ -1396,6 +1470,7 @@ def page_profile():
 # 📊 ANALYTICS PAGE - FIXED
 # ============================================================================
 def page_analysis():
+    _page_flash()
     if st.session_state.df is None:
         show_warning_upload()
         return
@@ -1600,6 +1675,7 @@ def page_analysis():
 # 📈 VISUALIZATION PAGE - ULTRA MODERN REDESIGN
 # ============================================================================
 def page_viz():
+    _page_flash()
     if st.session_state.df is None:
         show_warning_upload()
         return
@@ -1985,6 +2061,7 @@ def page_viz():
 # AI ENGINE PAGE — v2 (5-Agent Pipeline, Domain Selector, Memory Log, Quality Gate)
 # ============================================================================
 def page_ai():
+    _page_flash()
     if st.session_state.df is None:
         show_warning_upload()
         return
@@ -2110,7 +2187,7 @@ def page_ai():
 
             # Animated pipeline progress
             progress = st.progress(0, "Initialising agent pipeline…")
-            status_text = st.empty()
+            status_html = st.empty()
 
             file_path = processor.file_path if processor and processor.file_path else "data"
             crew = DataAnalysisCrew(file_path, domain=selected_domain)
@@ -2126,10 +2203,12 @@ def page_ai():
 
             for text, pct in steps:
                 progress.progress(pct, text)
+                status_html.markdown(_dot_spinner(text.strip()), unsafe_allow_html=True)
                 time.sleep(0.35)
 
             results = crew.run_full_analysis(profile)
             progress.progress(100, "◇  Pipeline Complete")
+            status_html.empty()
 
             # Check for errors
             has_error = False
@@ -2493,6 +2572,7 @@ def page_ai():
 # ◈  QUERY LAB — SQL & DAX Optimizer (Gemini-powered)
 # ============================================================================
 def page_query_lab():
+    _page_flash()
     st.markdown("""
     <div class="pg-hdr">
         <span class="pg-hdr-eyebrow">gemini-powered</span>
@@ -2546,10 +2626,13 @@ def page_query_lab():
                 st.rerun()
 
         if run_sql and sql_input.strip():
-            with st.spinner("Gemini is optimizing your SQL…"):
+            _proc = st.empty()
+            _proc.markdown(_dot_spinner("Gemini is optimizing your SQL"), unsafe_allow_html=True)
+            with st.spinner("Analyzing query…"):
                 schema = _build_schema_context(df) if has_data else "No dataset loaded — optimizing without schema context."
                 result = optimize_sql(sql_input.strip(), schema)
                 st.session_state.ql_sql_result = result
+            _proc.empty()
 
         if st.session_state.get("ql_sql_result"):
             st.markdown('<div class="ql-result"><span class="ql-result-label">Optimized result</span></div>', unsafe_allow_html=True)
@@ -2581,10 +2664,13 @@ def page_query_lab():
                 st.rerun()
 
         if run_dax and dax_input.strip():
-            with st.spinner("Gemini is optimizing your DAX…"):
+            _proc2 = st.empty()
+            _proc2.markdown(_dot_spinner("Gemini is optimizing your DAX"), unsafe_allow_html=True)
+            with st.spinner("Analyzing measure…"):
                 schema = _build_schema_context(df) if has_data else "No dataset — optimizing without schema context."
                 result = optimize_dax(dax_input.strip(), schema)
                 st.session_state.ql_dax_result = result
+            _proc2.empty()
 
         if st.session_state.get("ql_dax_result"):
             st.markdown('<div class="ql-result"><span class="ql-result-label">Optimized result</span></div>', unsafe_allow_html=True)
@@ -2614,8 +2700,11 @@ def page_query_lab():
 
             with col_gsql:
                 if st.button("⚡ Generate SQL queries", use_container_width=True, key="ql_gen_sql"):
-                    with st.spinner("Generating SQL…"):
+                    _ps = st.empty()
+                    _ps.markdown(_dot_spinner("Generating SQL from your schema"), unsafe_allow_html=True)
+                    with st.spinner("Building queries…"):
                         st.session_state.ql_auto_sql = auto_generate_sql(df)
+                    _ps.empty()
                 if st.session_state.get("ql_auto_sql"):
                     st.markdown('<div class="s-rule"><span class="s-rule-label">Generated SQL</span></div>', unsafe_allow_html=True)
                     st.markdown(st.session_state.ql_auto_sql)
@@ -2624,8 +2713,11 @@ def page_query_lab():
 
             with col_gdax:
                 if st.button("⚡ Generate DAX measures", use_container_width=True, key="ql_gen_dax"):
-                    with st.spinner("Generating DAX…"):
+                    _pd = st.empty()
+                    _pd.markdown(_dot_spinner("Generating DAX from your schema"), unsafe_allow_html=True)
+                    with st.spinner("Building measures…"):
                         st.session_state.ql_auto_dax = auto_generate_dax(df)
+                    _pd.empty()
                 if st.session_state.get("ql_auto_dax"):
                     st.markdown('<div class="s-rule"><span class="s-rule-label">Generated DAX</span></div>', unsafe_allow_html=True)
                     st.markdown(st.session_state.ql_auto_dax)
