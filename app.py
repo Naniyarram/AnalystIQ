@@ -18,12 +18,15 @@ import time
 import random
 import traceback
 
-load_dotenv()
-# ── Groq AI (Query Lab) ───────────────────────────────────────────────────────
-_QL_GROQ_KEY   = os.getenv("GROQ_API_KEY", "")
-_QL_GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
-QL_AVAILABLE   = bool(_QL_GROQ_KEY)
-GEMINI_AVAILABLE = False  # legacy compat
+from dotenv import load_dotenv
+import os
+
+load_dotenv(override=True)
+
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+
+print("Loaded key:", GROQ_API_KEY[:8])
 
 def _ql_query(prompt: str) -> str:
     """Send a Query Lab prompt to Groq and return the text response."""
